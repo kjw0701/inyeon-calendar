@@ -1,0 +1,16 @@
+{
+  "name": "inyeon-calendar",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.cjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "lunar-javascript": "1.7.9"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.9"
+  }
+}
