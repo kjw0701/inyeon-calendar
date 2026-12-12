@@ -1,34 +1,45 @@
 # 인연력
+Python과 Streamlit으로 구현한 연애 명리 웹 앱입니다.
 
-양력 생년월일과 만나고 싶은 연인을 선택하면 가까운 만남의 시기, 상대의 분위기, 만남의 계기와 명리 근거를 한국어로 보여줍니다.
+## Streamlit Community Cloud 배포
+1. https://share.streamlit.io 에서 GitHub 계정으로 로그인합니다.
+2. Create app에서 kjw0701/inyeon-calendar 저장소를 선택합니다.
+3. Branch는 main, Main file path는 app.py로 설정합니다.
+4. Advanced settings의 Secrets에 아래 형식으로 실제 키를 입력합니다.
 
-## 로컬 실행
-
-Node.js 22.9 이상을 설치하고 이 폴더에서 실행하세요.
-
-```sh
-npm ci
-npm start
+```toml
+GEMINI_API_KEY = "실제 키를 여기에 입력"
+GEMINI_MODEL = "gemini-3.5-flash"
 ```
 
-브라우저에서 http://127.0.0.1:3000 을 엽니다.
+5. Deploy를 누릅니다. 비공개 저장소가 목록에 없다면 계정 설정에서 GitHub 비공개 저장소 접근 권한을 연결합니다.
 
-## Gemini 연결
+실제 키는 Cloud의 Secrets 또는 로컬 .env에 저장하세요.
+.streamlit/secrets.toml과 .env는 Git에서 제외됩니다.
 
-[Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 API 키를 사용합니다. 프로젝트 ID와 API 키는 별개입니다. 프로젝트 폴더의 `.env.example`을 `.env`로 복사하고 텍스트 편집기로 GEMINI_API_KEY 값을 입력한 뒤 서버를 재시작하세요. 운영 환경에서는 호스팅 서비스의 서버 비밀 변수에 설정하세요. GEMINI_MODEL로 사용할 모델을 변경할 수 있습니다.
+## 로컬 실행
+Python 3.11 이상을 사용합니다.
 
-브라우저는 자체 서버의 /api/reading 만 호출합니다. 서버가 계산한 간지, 선택한 인연, 풀이 초안을 Gemini로 보내며 생년월일 원문은 전송하지 않습니다. 서버는 입력이나 결과를 파일에 저장하지 않습니다. 키 미설정 시 기본 명리 풀이를, Gemini 요청 실패 시 그 사유를 구분하는 상태 문구와 기본 풀이를 제공합니다.
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
-## 풀이 기준
+기존 .env의 GEMINI_API_KEY를 자동으로 읽습니다.
+Cloud에서는 st.secrets의 값을 우선 사용합니다.
+키 미설정 또는 Gemini 연결 실패 시 상태 문구와 함께 기본 풀이를 제공합니다.
 
-lunar-javascript의 절기 달력으로 연주·월주·일주를 구합니다. 출생 시각 미입력 시 한국 정오(UTC+9, 라이브러리 기준 11시)를 가정하며 역사적 시간대 보정은 적용하지 않습니다. 현재 일자부터 절기 월을 순서대로 살펴 일지와 월지가 처음 육합을 이루는 시기를 고릅니다. 월간의 오행은 인물 성향과 만남 장면을 구성하는 창작 단서입니다. 시주는 사용하지 않습니다.
+## 구조와 해석 기준
+- app.py는 Streamlit 화면과 입력 처리를 담당합니다.
+- reading.py는 lunar_python으로 연주·월주·일주를 계산하고 Gemini 해설을 요청합니다.
+- public 폴더에는 AI로 생성한 남녀 인물 이미지가 있습니다.
+- 출생 시각은 한국 정오를 가정하고 시주는 사용하지 않습니다.
+- 현재 일자 이후 일지와 육합을 이루는 첫 절기 월을 탐색합니다.
+- 결과는 재미로 즐기는 명리 콘텐츠입니다.
 
-## 압축
-
-커밋한 프로젝트 파일만 압축하려면 저장소에서 실행하세요.
-
+## 제출용 압축
 ```sh
 git archive --format=zip --prefix=inyeon-calendar/ -o ../inyeon-calendar.zip HEAD
 ```
 
-.env와 node_modules는 Git에서 제외합니다. 서버는 기본적으로 로컬 인터페이스에서 구동되며 HOST와 PORT로 변경할 수 있습니다.
+이 명령은 커밋된 파일을 압축합니다. 실제 키 파일은 제외됩니다.
